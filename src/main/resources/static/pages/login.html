@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 企业人事管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* 登录页面专用样式 */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .login-container:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Logo 样式 */
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-logo .logo-circle i {
+            font-size: 40px;
+            color: white;
+        }
+        
+        .login-logo h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        /* 标题样式 */
+        .login-container h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 22px;
+            font-weight: 500;
+        }
+        
+        .login-container h4 {
+            margin-bottom: 30px;
+            color: #7f8c8d;
+            font-size: 14px;
+            font-weight: 400;
+        }
+        
+        /* 表单样式优化 */
+        .login-container .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .login-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .login-container input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: #fafafa;
+        }
+        
+        .login-container input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background-color: white;
+        }
+        
+        /* 按钮样式优化 */
+        .login-container .btn-primary {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .login-container .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-container .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* 页脚样式 */
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .login-footer p {
+            color: #95a5a6;
+            font-size: 13px;
+            margin: 0;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 20px;
+                padding: 30px 25px;
+            }
+            
+            .login-logo .logo-circle {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .login-logo .logo-circle i {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo 和标题 -->
+        <div class="login-logo">
+            <div class="logo-circle">
+                <i>📊</i>
+            </div>
+            <h1>企业人事管理系统</h1>
+        </div>
+        
+        <h3>欢迎回来</h3>
+        <h4 class="text-center">请输入密码登录系统</h4>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="password">登录密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入您的登录密码" required>
+            </div>
+            <div class="text-center mt-20">
+                <input type="submit" value="登录" id="login" class="btn btn-primary">
+            </div>
+        </form>
+        
+        <!-- 页脚 -->
+        <div class="login-footer">
+            <p>© 2026 企业人事管理系统. 保留所有权利.</p>
+        </div>
+    </div>
+
+    <script src="../js/jquery.min.js"></script>
+    <script>
+        $(function () {
+            $("#loginForm").submit(function (e) {
+                e.preventDefault(); // 阻止表单默认提交
+                
+                //获取表单中输入的内容
+                let password = $("#password").val().trim();
+                
+                // 表单验证
+                if (!password) {
+                    alert('请输入密码');
+                    $("#password").focus();
+                    return;
+                }
+                
+                // 显示加载状态
+                $("#login").val('登录中...').prop('disabled', true);
+                
+                //发起请求
+                $.ajax({
+                    type: "POST",//请求方式
+                    url: "/log/login",//请求路径
+                    data: {password: password},
+                    dataType: 'json',
+                    success: function (data) { //回调函数 data就是响应结果（data，code，msg）
+                        if (data === true) {
+                            location.href = 'dashboard.html'
+                        } else if (data === false) {
+                            alert('密码错误!请重新输入')
+                        } else {
+                            alert(data.msg)//发生异常
+                        }
+                    },
+                    error: function () {
+                        alert('登录失败，请检查网络连接');
+                    },
+                    complete: function () {
+                        // 恢复按钮状态
+                        $("#login").val('登录').prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

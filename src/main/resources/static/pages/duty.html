@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 职务管理</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='primarykey.html'" class="btn btn-secondary">返回员工管理</button>
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link active">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>职务管理</h3>
+        
+        <!-- 操作按钮区 -->
+        <div class="mb-20">
+            <button onclick="location.href='addDuty.html'" class="btn btn-primary btn-lg btn-rounded">添加职务</button>
+        </div>
+        
+        <!-- 职务列表表格 -->
+        <table>
+            <thead>
+                <tr>
+                    <th>职务ID</th>
+                    <th>职务类型</th>
+                    <th>职务部门</th>
+                    <th>职务薪酬</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="myTbody"></tbody>
+        </table>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+
+<script src="../js/jquery.min.js"></script>
+
+<script>
+
+  const API_BASE = "/primarykey";
+  const API_URL = `${API_BASE}/findAllDuty`;
+
+
+  function renderDutyTable(dutyList){
+    const $tbody = $("#myTbody");
+    // 清空表格（避免重复渲染）
+    $tbody.empty();
+
+    //如果不是数组，默认空数组
+    if (!Array.isArray(dutyList) || dutyList.length === 0) {
+      $tbody.html("<tr><td colspan='5' style='text-align:center'>暂无数据</td></tr>");
+      console.log("渲染：无有效数据", dutyList);
+      return;
+    }
+
+    // 遍历数据
+    console.log("开始渲染数据，共", dutyList.length, "条");
+    dutyList.forEach((duty, index) => {
+      console.log("第", index+1, "条数据：", duty);
+
+      //用模板字符串 + 转义，避免XSS和拼接错误
+      const tr = `
+            <tr>
+                <td>${escapeHtml(duty.d_id)}</td>
+                <td>${escapeHtml(duty.d_type)}</td>
+                <td>${escapeHtml(duty.department)}</td>
+                <td>${escapeHtml(duty.wage)}</td>
+                <td class="action-buttons">
+                    <button class="btn btn-danger btn-delete" data-id="${duty.d_id}">删除</button>
+                    <button class="btn btn-primary btn-update" data-id="${duty.d_id}">修改</button>
+                </td>
+            </tr>
+        `;
+      $tbody.append(tr);
+    });
+  }
+
+  // 辅助函数：HTML转义，防止XSS
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "-";
+    return String(str).replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+  }
+
+  // 封装加载数据的方法（便于复用）
+  function loadDutyData() {
+    const $tbody = $("#myTbody");
+    // 显示加载状态
+    $tbody.html("<tr><td colspan='5' style='text-align:center'>加载中...</td></tr>");
+
+    // 发起Ajax请求
+    $.ajax({
+      url: API_URL,
+      type: "GET",
+      dataType: "json",
+      success: (data) => {
+        console.log("后端返回完整数据：", data);
+        if (data.code === 20041) {
+          renderDutyTable(data.data);
+        } else {
+          $tbody.html(`<tr><td colspan='5' style='text-align:center'>${data.msg}</td></tr>`);
+        }
+      },
+      error: (xhr, status, error) => {
+        // 错误处理
+        $tbody.html(`<tr><td colspan='5' style='text-align:center; color:red'>请求失败：${error}</td></tr>`);
+        console.error("请求异常：", xhr.status, status, error);
+      }
+    });
+  }
+
+  // 4. 页面加载完成后执行（确保DOM加载完毕）
+  $(document).ready(function () {
+    console.log("页面加载完成，开始请求数据"); // 确认执行到这一步
+    loadDutyData(); // 触发数据请求
+  });
+
+  // 给删除按钮绑定点击事件（事件委托，兼容动态渲染的按钮）
+  $(document).on("click", ".btn-delete", function () {
+    const id = $(this).data("id");
+    if (confirm(`警告：确认删除ID为${id}的职务吗？，此举会删除其所属职员`)) {
+      $.ajax({
+        url: `${API_BASE}/DeleteDuty/${id}`,
+        type: "DELETE",
+        success: (data) => {
+          if (data.code === 20021) {
+            alert("删除成功");
+            loadDutyData(); // 重新加载数据
+          } else {
+            alert("删除失败：" + data.msg);
+          }
+        }
+      });
+    }
+  });
+
+  // 给修改按钮绑定点击事件
+  $(document).on("click", ".btn-update", function () {
+    const d_id = $(this).data("id");
+    location.href = `editDuty.html?id=${d_id}`; // 跳转到修改页
+  });
+
+</script>
+
+</body>
+</html>

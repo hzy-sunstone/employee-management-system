@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 数据分析</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/jquery.min.js"></script>
+    <!-- 引入Chart.js用于数据可视化 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* 数据分析页面样式 */
+        .analytics-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .analytics-section h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            margin-bottom: 30px;
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .chart-container h4 {
+            margin-bottom: 20px;
+            color: #34495e;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        /* 分析卡片 */
+        .analysis-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .analysis-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .analysis-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #3498db;
+        }
+        
+        .analysis-card h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .analysis-card .analysis-metric {
+            font-size: 28px;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .analysis-card .analysis-desc {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* 筛选区域 */
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-section label {
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .filter-section select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-section select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* 数据表格 */
+        .data-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 14px;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* 卡片颜色变体 */
+        .analysis-card.primary { border-left: 4px solid #3498db; }
+        .analysis-card.success { border-left: 4px solid #2ecc71; }
+        .analysis-card.warning { border-left: 4px solid #f39c12; }
+        .analysis-card.danger { border-left: 4px solid #e74c3c; }
+        .analysis-card.info { border-left: 4px solid #1abc9c; }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link active">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>数据分析</h3>
+        
+        <!-- 筛选区域 -->
+        <div class="filter-section">
+            <div>
+                <label for="analysisType">分析类型：</label>
+                <select id="analysisType">
+                    <option value="employee">员工分析</option>
+                    <option value="salary">薪资分析</option>
+                    <option value="department">部门分析</option>
+                    <option value="performance">绩效分析</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="analysisPeriod">分析周期：</label>
+                <select id="analysisPeriod">
+                    <option value="month">月度</option>
+                    <option value="quarter">季度</option>
+                    <option value="year">年度</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="analysisDept">部门：</label>
+                <select id="analysisDept">
+                    <option value="all">全部部门</option>
+                    <option value="技术部">技术部</option>
+                    <option value="市场部">市场部</option>
+                    <option value="财务部">财务部</option>
+                    <option value="人力资源部">人力资源部</option>
+                    <option value="销售部">销售部</option>
+                </select>
+            </div>
+            
+            <div>
+                <button onclick="refreshAnalysis()" class="btn btn-primary btn-sm">刷新数据</button>
+                <button onclick="exportAnalysis()" class="btn btn-secondary btn-sm">导出分析</button>
+            </div>
+        </div>
+        
+        <!-- 关键指标卡片 -->
+        <div class="analysis-cards">
+            <div class="analysis-card primary">
+                <h4>📊 员工增长率</h4>
+                <div class="analysis-metric">5.2%</div>
+                <div class="analysis-desc">与上月相比，员工总数增长了5.2%，新增员工主要来自技术部和市场部。</div>
+            </div>
+            
+            <div class="analysis-card success">
+                <h4>💰 平均薪资</h4>
+                <div class="analysis-metric">¥22,280</div>
+                <div class="analysis-desc">公司平均薪资为22,280元，技术部平均薪资最高，达到35,000元。</div>
+            </div>
+            
+            <div class="analysis-card warning">
+                <h4>📈 薪资增长率</h4>
+                <div class="analysis-metric">3.5%</div>
+                <div class="analysis-metric" style="font-size: 20px; color: #e74c3c; margin-top: 5px;">+¥750</div>
+                <div class="analysis-desc">本月平均薪资较上月增长3.5%，主要是由于绩效奖金的发放。</div>
+            </div>
+            
+            <div class="analysis-card danger">
+                <h4>🏢 部门员工分布</h4>
+                <div class="analysis-metric">5个部门</div>
+                <div class="analysis-desc">公司共有5个部门，技术部员工占比最高，达到45%。</div>
+            </div>
+        </div>
+        
+        <!-- 图表分析区域 -->
+        <div class="analytics-section">
+            <h3>图表分析</h3>
+            
+            <div class="chart-container">
+                <h4>员工数量趋势分析</h4>
+                <canvas id="employeeTrendChart" height="250"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h4>各部门薪资分布</h4>
+                <canvas id="departmentSalaryChart" height="250"></canvas>
+            </div>
+            
+            <div class="chart-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4>员工性别比例</h4>
+                    <canvas id="genderChart" height="200"></canvas>
+                </div>
+                <div>
+                    <h4>年龄分布情况</h4>
+                    <canvas id="ageChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据表格 -->
+        <div class="analytics-section">
+            <h3>详细数据</h3>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>部门</th>
+                            <th>员工数量</th>
+                            <th>平均年龄</th>
+                            <th>平均薪资</th>
+                            <th>性别比例</th>
+                            <th>本月增长</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody">
+                        <!-- 数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 初始化所有图表
+            initEmployeeTrendChart();
+            initDepartmentSalaryChart();
+            initGenderChart();
+            initAgeChart();
+            
+            // 加载数据表格
+            loadDataTable();
+            
+            // 监听筛选条件变化
+            $('#analysisType, #analysisPeriod, #analysisDept').change(function() {
+                refreshAnalysis();
+            });
+        });
+        
+        // 刷新分析数据
+        function refreshAnalysis() {
+            const analysisType = $('#analysisType').val();
+            const analysisPeriod = $('#analysisPeriod').val();
+            const analysisDept = $('#analysisDept').val();
+            
+            // 显示刷新提示
+            alert(`正在刷新${getAnalysisTypeName(analysisType)}数据...\n\n参数：\n- 分析周期：${analysisPeriod}\n- 部门：${analysisDept === 'all' ? '全部部门' : analysisDept}\n\n该功能将在后续版本中实现完整的数据分析刷新功能。`);
+        }
+        
+        // 导出分析
+        function exportAnalysis() {
+            alert('数据分析导出功能将在后续版本中实现！');
+        }
+        
+        // 初始化员工趋势图表
+        function initEmployeeTrendChart() {
+            const ctx = document.getElementById('employeeTrendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                    datasets: [{
+                        label: '员工总数',
+                        data: [100, 105, 110, 115, 118, 120, 122, 125, 126, 128, 130, 135],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#3498db'
+                    }, {
+                        label: '技术部',
+                        data: [45, 48, 50, 52, 55, 57, 58, 60, 61, 62, 63, 65],
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#2ecc71'
+                    }, {
+                        label: '市场部',
+                        data: [25, 26, 27, 28, 29, 30, 30, 31, 31, 32, 33, 34],
+                        borderColor: '#f39c12',
+                        backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#f39c12'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: '员工数量月度趋势'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化部门薪资分布图表
+        function initDepartmentSalaryChart() {
+            const ctx = document.getElementById('departmentSalaryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['技术部', '市场部', '销售部', '财务部', '人力资源部'],
+                    datasets: [{
+                        label: '平均薪资（元）',
+                        data: [35000, 25000, 22000, 18000, 20000],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.6)',
+                            'rgba(243, 156, 18, 0.6)',
+                            'rgba(46, 204, 113, 0.6)',
+                            'rgba(231, 76, 60, 0.6)',
+                            'rgba(155, 89, 182, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(243, 156, 18, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(231, 76, 60, 1)',
+                            'rgba(155, 89, 182, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '各部门平均薪资对比'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化性别比例图表
+        function initGenderChart() {
+            const ctx = document.getElementById('genderChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['男性', '女性'],
+                    datasets: [{
+                        data: [65, 35],
+                        backgroundColor: ['rgba(52, 152, 219, 0.8)', 'rgba(231, 76, 60, 0.8)'],
+                        borderColor: ['rgba(52, 152, 219, 1)', 'rgba(231, 76, 60, 1)'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: '员工性别比例'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化年龄分布图表
+        function initAgeChart() {
+            const ctx = document.getElementById('ageChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['20-29岁', '30-39岁', '40-49岁', '50岁以上'],
+                    datasets: [{
+                        data: [40, 35, 20, 5],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(243, 156, 18, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(231, 76, 60, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(243, 156, 18, 1)',
+                            'rgba(46, 204, 113, 1)',
+                            'rgba(231, 76, 60, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: '员工年龄分布'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 加载数据表格
+        function loadDataTable() {
+            const data = [
+                {
+                    department: '技术部',
+                    count: 65,
+                    avgAge: 28,
+                    avgSalary: 35000,
+                    genderRatio: '7:3',
+                    growth: '+3'
+                },
+                {
+                    department: '市场部',
+                    count: 34,
+                    avgAge: 30,
+                    avgSalary: 25000,
+                    genderRatio: '5:5',
+                    growth: '+2'
+                },
+                {
+                    department: '销售部',
+                    count: 20,
+                    avgAge: 32,
+                    avgSalary: 22000,
+                    genderRatio: '6:4',
+                    growth: '+1'
+                },
+                {
+                    department: '财务部',
+                    count: 12,
+                    avgAge: 35,
+                    avgSalary: 18000,
+                    genderRatio: '3:7',
+                    growth: '0'
+                },
+                {
+                    department: '人力资源部',
+                    count: 4,
+                    avgAge: 33,
+                    avgSalary: 20000,
+                    genderRatio: '2:8',
+                    growth: '+1'
+                }
+            ];
+            
+            let html = '';
+            data.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.department}</td>
+                        <td>${item.count}</td>
+                        <td>${item.avgAge}岁</td>
+                        <td>¥${item.avgSalary}</td>
+                        <td>${item.genderRatio}</td>
+                        <td style="color: #2ecc71;">${item.growth}</td>
+                    </tr>
+                `;
+            });
+            
+            $('#dataTableBody').html(html);
+        }
+        
+        // 辅助函数：获取分析类型名称
+        function getAnalysisTypeName(type) {
+            const names = {
+                'employee': '员工分析',
+                'salary': '薪资分析',
+                'department': '部门分析',
+                'performance': '绩效分析'
+            };
+            return names[type] || type;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 修改员工</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='primarykey.html'" class="btn btn-secondary">返回员工管理</button>
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link active">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>修改员工</h3>
+        
+        <form id="editEmpForm">
+            <div class="form-group">
+                <label for="showId">修改对象</label>
+                <input type="text" id="showId" name="showId" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input type="text" id="name" name="name" placeholder="请输入员工姓名" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="age">年龄</label>
+                <input type="text" id="age" name="age" placeholder="请输入员工年龄" min="18" max="65" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="sex">性别</label>
+                <input type="text" id="sex" name="sex" placeholder="请输入性别（男/女）" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="hiredate">入职日期</label>
+                <input type="date" id="hiredate" name="hiredate" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">联系电话</label>
+                <input type="text" id="phone" name="phone" placeholder="请输入联系电话" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="d_id">变更职务</label>
+                <select id="d_id" name="d_id" required></select>
+            </div>
+            
+            <div class="text-center mt-20">
+                <input type="button" value="保存修改" id="uptBtn" class="btn btn-warning btn-lg btn-rounded">
+                <input type="reset" value="取消" onclick="location.href='primarykey.html'" class="btn btn-outline-secondary btn-lg btn-rounded">
+            </div>
+        </form>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+
+    <script src="../js/jquery.min.js"></script>
+    <script src="../js/param.js"></script>
+    <script>
+        let id=$.getParam("id");
+        //发起请求，查询信息
+        $.ajax({
+            type:'get',
+            url:`/primarykey/findByIdEmp/${id}`,
+            success:function (data){
+                if(data.code===20041){
+                    //查询成功，将数据渲染到表单中
+                    const emp = data.data;
+                    $("#showId").val(emp.id);
+                    $("#name").val(emp.name|| "");
+                    $("#age").val(emp.age|| "");
+                    $("#sex").val(emp.sex|| "");
+                    $("#hiredate").val(formatDateToISO(emp.hiredate|| ""));
+                    $("#phone").val(emp.phone|| "");
+
+                    // 保存当前员工的原有职务ID（用于下拉框回显）
+                    currentEmpDId = emp.duty ? emp.duty.d_id : null;
+                    loadDutySelectData(currentEmpDId);
+
+                }else if(data.code===20040){
+                    alert("查询失败")
+                }else{
+                    alert(data.msg)
+                }
+            }
+        })
+
+        $("#uptBtn").click(function () {
+            //获取表单中输入的内容
+            let name = $("#name").val().trim()
+            let age = $("#age").val().trim()
+            let sex = $("#sex").val().trim()
+            let hiredate = $("#hiredate").val()
+            let phone = $("#phone").val().trim()
+            let d_id = $("#d_id").val()
+
+            // 表单验证
+            if (!name) {
+                alert("请输入员工姓名！");
+                $("#name").focus();
+                return;
+            }
+            
+            if (!age) {
+                alert("请输入员工年龄！");
+                $("#age").focus();
+                return;
+            }
+            
+            if (isNaN(age) || age < 18 || age > 65) {
+                alert("请输入有效的年龄（18-65岁）！");
+                $("#age").focus();
+                return;
+            }
+            
+            if (!sex) {
+                alert("请输入员工性别！");
+                $("#sex").focus();
+                return;
+            }
+            
+            if (!hiredate) {
+                alert("请选择入职日期！");
+                $("#hiredate").focus();
+                return;
+            }
+            
+            if (!phone) {
+                alert("请输入联系电话！");
+                $("#phone").focus();
+                return;
+            }
+            
+            // // 简单的手机号验证
+            // const phoneRegex = /^1[3-9]\d{9}$/;
+            // if (!phoneRegex.test(phone)) {
+            //     alert("请输入有效的手机号码！");
+            //     $("#phone").focus();
+            //     return;
+            // }
+            
+            if (!d_id) {
+                alert("请选择有效的职务！");
+                $("#d_id").focus();
+                return; // 终止后续请求
+            }
+
+            // 显示加载状态
+            $("#uptBtn").val('处理中...').prop('disabled', true);
+            
+            //发起请求
+            $.ajax({
+                type:"POST",//请求方式
+                url:"/primarykey/saveEmp",//请求路径
+                data:JSON.stringify({
+                    "id":id,
+                    "name":name,
+                    "age":age,
+                    "sex":sex,
+                    "hiredate":formatDateToISO(hiredate),
+                    "phone":phone,
+                    "d_id":d_id,
+                }),
+                contentType:"application/json;charset=utf-8",//请求参数类型
+                dataType:'json',
+                success:function (data) {
+                    if(data.code===20011){
+                        alert('修改成功')
+                        //回调到员工管理界面
+                        location.href='primarykey.html'
+                    }else if(data.code===20010){
+                        alert('修改失败')
+                    }else{
+                        alert(data.msg)//发生异常
+                    }
+                },
+                error: function () {
+                    alert('修改失败，请检查网络连接');
+                },
+                complete: function () {
+                    // 恢复按钮状态
+                    $("#uptBtn").val('修改').prop('disabled', false);
+                }
+            })
+        })
+
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "-";
+            return String(str).replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 渲染职务下拉选项（支持回显当前职务）
+        function renderDutySelect(dutyList, currentDId) {
+            const $select = $("#d_id");
+            $select.empty(); // 清空原有选项
+
+            //  添加默认提示选项
+            const defaultOption = `<option value="" disabled>-- 请选择职务（d_id: 类型）--</option>`;
+            $select.append(defaultOption);
+
+            // 遍历渲染职务选项（支持回显 currentDId）
+            dutyList.forEach(duty => {
+                const dId = escapeHtml(duty.d_id);
+                const dType = escapeHtml(duty.d_type);
+                const isSelected = (dId === String(currentDId)) ? "selected" : "";
+                const option = `<option value="${dId}" ${isSelected}>${dId}: ${dType}</option>`;
+                $select.append(option);
+            });
+            // 确保下拉框可用
+            $select.prop("disabled", false);
+        }
+
+        // 加载职务数据并渲染下拉框（传入当前职务ID用于回显）
+        function loadDutySelectData(currentDId) {
+            $.ajax({
+                type: "GET",
+                url: "/primarykey/findAllDuty", // 复用获取所有职务的接口
+                dataType: "json",
+                success: function (data) {
+                    console.log("职务下拉数据返回：", data);
+                    if (data.code === 20041) { // 与后端成功状态码保持一致
+                        renderDutySelect(data.data, currentDId); // 传入当前职务ID实现回显
+                    } else {
+                        const $select = $("#d_id");
+                        $select.empty().append(`<option value="" disabled>${data.msg}</option>`);
+                        $select.prop("disabled", true);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    const $select = $("#d_id");
+                    $select.empty().append(`<option value="" disabled>职务数据加载失败：${error}</option>`);
+                    $select.prop("disabled", true);
+                    console.error("加载职务下拉数据异常：", xhr.status, status, error);
+                }
+            });
+        }
+
+        // 优化：兼容带 T/Z 的 UTC 日期格式，提取纯 YYYY-MM-DD
+        function formatDateToISO(dateValue) {
+            // 处理 null/undefined/空字符串，直接返回空
+            if (!dateValue) {
+                return "";
+            }
+
+            let dateStr = String(dateValue);
+
+            // 关键：处理带 T/Z 的格式（如 2023-08-31T16:00:00.000Z），直接截取 T 前面的部分
+            if (dateStr.includes("T")) {
+                dateStr = dateStr.split("T")[0];
+                // 此时 dateStr 已经是 YYYY-MM-DD，直接返回（无需再转换 Date 对象，避免时区偏移）
+                return dateStr;
+            }
+
+            // 兼容其他格式（字符串、时间戳、Date 对象）
+            let date;
+            if (typeof dateValue === "string") {
+                date = new Date(dateStr);
+            } else if (typeof dateValue === "number") {
+                date = new Date(dateValue);
+            } else if (dateValue instanceof Date) {
+                date = dateValue;
+            } else {
+                return "";
+            }
+
+            // 验证 Date 对象是否有效
+            if (isNaN(date.getTime())) {
+                return "";
+            }
+
+            // 提取年、月、日，补零为 2 位
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+    </script>
+
+</body>
+</html>
+

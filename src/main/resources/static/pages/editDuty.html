@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 修改职务</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='duty.html'" class="btn btn-secondary">返回职务管理</button>
+                <button onclick="location.href='primarykey.html'" class="btn btn-secondary">员工管理</button>
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link active">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>修改职务</h3>
+        
+        <form id="editDutyForm">
+            <div class="form-group">
+                <label for="showId">修改对象ID</label>
+                <input type="text" id="showId" name="showId" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="d_type">职务类型</label>
+                <input type="text" id="d_type" name="d_type" placeholder="请输入职务类型" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="department">所属部门</label>
+                <input type="text" id="department" name="department" placeholder="请输入所属部门" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="wage">职务薪资</label>
+                <input type="text" id="wage" name="wage" placeholder="请输入职务薪资" step="0.01" min="0" required>
+            </div>
+            
+            <div class="text-center mt-20">
+                <input type="button" value="保存修改" id="uptBtn" class="btn btn-warning btn-lg btn-rounded">
+                <input type="reset" value="取消" onclick="location.href='duty.html'" class="btn btn-outline-secondary btn-lg btn-rounded">
+            </div>
+        </form>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+
+<script src="../js/jquery.min.js"></script>
+<script src="../js/param.js"></script>
+<script>
+    let d_id=$.getParam("id");
+    //发起请求，查询信息
+    $.ajax({
+        type:'get',
+        url:`/primarykey/findByIdDuty/${d_id}`,
+        success:function (data){
+            if(data.code===20041){
+                //查询成功，将数据渲染到表单中
+                const duty = data.data;
+                $("#showId").val(duty.d_id);
+                $("#d_type").val(duty.d_type|| "");
+                $("#department").val(duty.department|| "");
+                $("#wage").val(duty.wage|| "");
+            }else if(data.code===20040){
+                alert("查询失败")
+            }else{
+                alert(data.msg)
+            }
+        }
+    })
+
+    $("#uptBtn").click(function () {
+        //获取表单中输入的内容
+        let d_type = $("#d_type").val().trim()
+        let department = $("#department").val().trim()
+        let wage = $("#wage").val().trim()
+
+        // 表单验证
+        if (!d_type) {
+            alert("请输入职务类型！");
+            $("#d_type").focus();
+            return;
+        }
+        
+        if (!department) {
+            alert("请输入所属部门！");
+            $("#department").focus();
+            return;
+        }
+        
+        if (!wage) {
+            alert("请输入职务薪资！");
+            $("#wage").focus();
+            return;
+        }
+        
+        if (isNaN(wage) || wage < 0) {
+            alert("请输入有效的薪资（大于等于0）！");
+            $("#wage").focus();
+            return;
+        }
+
+        // 显示加载状态
+        $("#uptBtn").val('处理中...').prop('disabled', true);
+        
+        //发起请求
+        $.ajax({
+            type:"POST",//请求方式
+            url:"/primarykey/saveDuty",//请求路径
+            data:JSON.stringify({
+                "d_id":d_id,
+                "d_type":d_type,
+                "department":department,
+                "wage":wage,
+
+            }),
+            contentType:"application/json;charset=utf-8",//请求参数类型
+            dataType:'json',
+            success:function (data) {
+                if(data.code===20011){
+                    alert('修改成功')
+                    //回调到职务管理界面
+                    location.href='duty.html'
+                }else if(data.code===20010){
+                    alert('修改失败')
+                }else{
+                    alert(data.msg)//发生异常
+                }
+            },
+            error: function () {
+                alert('修改失败，请检查网络连接');
+            },
+            complete: function () {
+                // 恢复按钮状态
+                $("#uptBtn").val('修改').prop('disabled', false);
+            }
+        })
+    })
+</script>
+
+
+</body>
+</html>

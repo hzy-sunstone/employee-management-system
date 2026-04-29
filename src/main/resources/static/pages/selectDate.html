@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 员工详情</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='primarykey.html'" class="btn btn-secondary">返回员工管理</button>
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link active">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>员工详细信息</h3>
+        
+        <form id="empDetailForm">
+            <div class="form-group">
+                <label for="id">职员ID</label>
+                <input type="text" id="id" name="id" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="name">姓名</label>
+                <input type="text" id="name" name="name" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="age">年龄</label>
+                <input type="text" id="age" name="age" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="sex">性别</label>
+                <input type="text" id="sex" name="sex" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="hiredate">入职日期</label>
+                <input type="text" id="hiredate" name="hiredate" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">联系电话</label>
+                <input type="text" id="phone" name="phone" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="d_id">职务ID</label>
+                <input type="text" id="d_id" name="d_id" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="d_type">职务类型</label>
+                <input type="text" id="d_type" name="d_type" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="department">所属部门</label>
+                <input type="text" id="department" name="department" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label for="wage">每月薪资</label>
+                <input type="text" id="wage" name="wage" readonly>
+            </div>
+            
+            <div class="text-center mt-20">
+                <input type="reset" value="返回员工列表" onclick="location.href='primarykey.html'" class="btn btn-primary btn-lg btn-rounded">
+            </div>
+        </form>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+
+    <script src="../js/jquery.min.js"></script>
+    <script src="../js/param.js"></script>
+
+    <script>
+        let id=$.getParam("id");
+        //发起请求，查询信息
+        $.ajax({
+            type:'get',
+            url:`/primarykey/findByIdEmp/${id}`,
+            success:function (data){
+                if(data.code===20041){
+                    //查询成功，将数据渲染到表单中
+                    const emp = data.data;
+                    $("#id").val(emp.id);
+                    $("#name").val(emp.name|| "");
+                    $("#age").val(emp.age|| "");
+                    $("#sex").val(emp.sex|| "");
+                    $("#hiredate").val(formatDateToISO(emp.hiredate|| ""));
+                    $("#phone").val(emp.phone|| "");
+                    $("#d_id").val(emp.duty ? emp.duty.d_id :"");
+                    $("#d_type").val(emp.duty ? emp.duty.d_type :"");
+                    $("#department").val(emp.duty ? emp.duty.department :"");
+                    $("#wage").val(emp.duty ? emp.duty.wage :"");
+                }else if(data.code===20040){
+                    alert("查询失败")
+                }else{
+                    alert(data.msg)
+                }
+            }
+        })
+
+        // 优化：兼容带 T/Z 的 UTC 日期格式，提取纯 YYYY-MM-DD
+        function formatDateToISO(dateValue) {
+            // 处理 null/undefined/空字符串，直接返回空
+            if (!dateValue) {
+                return "";
+            }
+
+            let dateStr = String(dateValue);
+
+            // 关键：处理带 T/Z 的格式（如 2023-08-31T16:00:00.000Z），直接截取 T 前面的部分
+            if (dateStr.includes("T")) {
+                dateStr = dateStr.split("T")[0];
+                // 此时 dateStr 已经是 YYYY-MM-DD，直接返回（无需再转换 Date 对象，避免时区偏移）
+                return dateStr;
+            }
+
+            // 兼容其他格式（字符串、时间戳、Date 对象）
+            let date;
+            if (typeof dateValue === "string") {
+                date = new Date(dateStr);
+            } else if (typeof dateValue === "number") {
+                date = new Date(dateValue);
+            } else if (dateValue instanceof Date) {
+                date = dateValue;
+            } else {
+                return "";
+            }
+
+            // 验证 Date 对象是否有效
+            if (isNaN(date.getTime())) {
+                return "";
+            }
+
+            // 提取年、月、日，补零为 2 位
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+    </script>
+</body>
+</html>

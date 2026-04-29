@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业人事管理系统 - 员工管理</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="container">
+            <h2>企业人事管理系统</h2>
+            <div class="nav-buttons">
+                <button onclick="location.href='login.html'" class="btn btn-secondary">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 导航菜单 -->
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html" class="nav-link">仪表盘</a>
+            </div>
+            <div class="nav-item">
+                <a href="primarykey.html" class="nav-link active">员工管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="duty.html" class="nav-link">职务管理</a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link">报表中心</a>
+            </div>
+            <div class="nav-item">
+                <a href="analytics.html" class="nav-link">数据分析</a>
+            </div>
+        </div>
+        
+        <h3>员工管理</h3>
+        
+        <!-- 操作按钮区 -->
+        <div class="mb-20">
+            <button onclick="location.href='addEmp.html'" class="btn btn-primary btn-lg btn-rounded">添加员工</button>
+            <button onclick="location.href='duty.html'" class="btn btn-info btn-lg btn-rounded">职务管理</button>
+            <button class="btn btn-warning btn-lg btn-rounded btu-compute">计算公司总薪资</button>
+        </div>
+        
+        <!-- 员工列表表格 -->
+        <table>
+            <thead>
+                <tr>
+                    <th>员工ID</th>
+                    <th>员工姓名</th>
+                    <th>职务ID</th>
+                    <th>职务类型</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="myTbody"></tbody>
+        </table>
+    </div>
+
+    <script src="../js/jquery.min.js"></script>
+    <script>
+
+    const API_BASE = "/primarykey";
+    const API_URL = `${API_BASE}/findAllEmp`;
+
+    function renderEmpTable(empList) {
+        const $tbody = $("#myTbody");
+        // 清空表格（避免重复渲染）
+        $tbody.empty();
+
+        //如果不是数组，默认空数组
+        if (!Array.isArray(empList) || empList.length === 0) {
+            $tbody.html("<tr><td colspan='5' style='text-align:center'>暂无数据</td></tr>");
+            console.log("渲染：无有效数据", empList);
+            return;
+        }
+
+        // 遍历数据
+        console.log("开始渲染数据，共", empList.length, "条");
+        empList.forEach((emp, index) => {
+            console.log("第", index + 1, "条数据：", emp);
+            // 容错：处理duty为null的情况（避免报错）
+            const duty = emp.duty || {};
+            const dId = duty.d_id;
+            const dType = duty.d_type;
+
+            //用模板字符串 + 转义，避免XSS和拼接错误
+            const tr = `
+            <tr>
+                <td>${escapeHtml(emp.id)}</td>
+                <td>${escapeHtml(emp.name)}</td>
+                <td>${escapeHtml(dId)}</td>
+                <td>${escapeHtml(dType)}</td>
+                <td class="action-buttons">
+                    <button class="btn btn-danger btn-delete" data-id="${emp.id}">删除</button>
+                    <button class="btn btn-primary btn-update" data-id="${emp.id}">修改</button>
+                    <button class="btn btn-secondary btn-selectdate" data-id="${emp.id}">查询</button>
+                </td>
+            </tr>
+        `;
+            $tbody.append(tr);
+        });
+    }
+
+    // 辅助函数：HTML转义，防止XSS
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return "-";
+        return String(str).replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // 封装加载数据的方法（便于复用）
+    function loadEmpData() {
+        const $tbody = $("#myTbody");
+        // 显示加载状态
+        $tbody.html("<tr><td colspan='5' style='text-align:center'>加载中...</td></tr>");
+
+        // 发起Ajax请求
+        $.ajax({
+            url: API_URL,
+            type: "GET",
+            dataType: "json",
+            success: (data) => {
+                console.log("后端返回完整数据：", data);
+                if (data.code === 20041) {
+                    renderEmpTable(data.data);
+                } else {
+                    $tbody.html(`<tr><td colspan='5' style='text-align:center'>${data.msg}</td></tr>`);
+                }
+            },
+            error: (xhr, status, error) => {
+                // 错误处理
+                $tbody.html(`<tr><td colspan='5' style='text-align:center; color:red'>请求失败：${error}</td></tr>`);
+                console.error("请求异常：", xhr.status, status, error);
+            }
+        });
+    }
+
+    // 4. 页面加载完成后执行（确保DOM加载完毕）
+    $(document).ready(function () {
+        console.log("页面加载完成，开始请求数据"); // 确认执行到这一步
+        loadEmpData(); // 触发数据请求
+    });
+
+    // 给删除按钮绑定点击事件（事件委托，兼容动态渲染的按钮）
+    $(document).on("click", ".btn-delete", function () {
+        const id = $(this).data("id");
+        if (confirm(`确认删除ID为${id}的记录吗？`)) {
+            $.ajax({
+                url: `${API_BASE}/DeleteEmp/${id}`, // 替换为你的删除接口
+                type: "DELETE",
+                success: (data) => {
+                    if (data.code === 20021) { // 替换为你后端的成功码
+                        alert("删除成功");
+                        loadEmpData(); // 重新加载数据
+                    } else {
+                        alert("删除失败：" + data.msg);
+                    }
+                }
+            });
+        }
+    });
+
+    // 给修改按钮绑定点击事件
+    $(document).on("click", ".btn-update", function () {
+        const id = $(this).data("id");
+        location.href = `editEmp.html?id=${id}`; // 跳转到修改页
+    });
+
+    $(document).on("click", ".btn-selectdate", function () {
+        const id = $(this).data("id");
+        location.href = `selectDate.html?id=${id}`;
+    });
+
+    $(document).on("click", ".btu-compute", function () {
+        // 发起请求，查询所有员工信息
+        $.ajax({
+            type:'get',
+            url:`/primarykey/findAllEmp`,
+            success:function (data){
+                if(data.code===20041){
+                    const empList = data.data;
+                    let totalWage = 0;
+                    if (!Array.isArray(empList) || empList.length === 0) {
+                        alert("暂无员工数据，无法计算薪资总和！");
+                        return;
+                    }
+
+                    empList.forEach(emp => {
+                        if (emp.duty && emp.duty.wage !== null && emp.duty.wage !== undefined) {
+                            const wage = Number(emp.duty.wage);
+                            if (!isNaN(wage)) {
+                                totalWage += wage;
+                            }
+                        }
+                    });
+
+                    alert(`公司所有员工薪资总和为：¥${totalWage.toFixed(2)}`);
+
+                } else if(data.code===20040){
+                    alert("查询员工数据失败，无法计算薪资总和！");
+                } else{
+                    alert(`数据查询异常：${data.msg}`);
+                }
+            },
+            // Ajax请求失败的回调（网络异常、接口报错等场景）
+            error:function (xhr, status, error) {
+                alert("请求员工数据失败，请检查网络或接口状态！");
+                console.error("薪资计算请求异常：", xhr.status, status, error);
+            }
+        });
+    });
+
+</script>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="container">
+            <p>企业人事管理系统 © 2026</p>
+        </div>
+    </div>
+</body>
+</html>
+
